@@ -8,7 +8,6 @@ import { scaleLinear, scaleBand } from '@visx/scale';
 import { AxisBottom, AxisLeft } from '@visx/axis';
 import { ParentSize } from '@visx/responsive';
 import { useDuckDBService } from '@/lib/duckdb/useDuckDBService';
-import { useDuckDB } from '@/lib/duckdb/context';
 import { getAgencyInfo } from '@/lib/agencyMetadata';
 import { PanelHeader } from '@/components/ui/PanelHeader';
 import { Card } from '@/components/ui/Card';
@@ -62,8 +61,12 @@ interface LifecyclePanelProps {
 }
 
 export function LifecyclePanel({ agencyCode }: LifecyclePanelProps = {}) {
-  const { runQuery } = useDuckDB();
-  const { getRulemakingLifecycles, getRulemakingLifecycleBenchmark, isReady } = useDuckDBService();
+  const {
+    getRulemakingLifecycles,
+    getRulemakingLifecycleBenchmark,
+    getTopRulemakingAgencies,
+    isReady,
+  } = useDuckDBService();
   const single = !!agencyCode;
 
   const [topAgencies, setTopAgencies] = useState<string[]>([]);
@@ -88,7 +91,6 @@ export function LifecyclePanel({ agencyCode }: LifecyclePanelProps = {}) {
   useEffect(() => {
     if (!isReady) return;
     let cancelled = false;
-    const R2 = 'https://r2.spicy-regs.dev';
 
     // Single-agency (profile) path: no ranking pass.
     if (agencyCode) {
@@ -110,22 +112,7 @@ export function LifecyclePanel({ agencyCode }: LifecyclePanelProps = {}) {
       return () => { cancelled = true; };
     }
 
-    runQuery<{ agency_code: string; n: number }>(`
-      WITH props AS (
-        SELECT docket_id, agency_code
-        FROM read_parquet('${R2}/documents.parquet')
-        WHERE document_type = 'Proposed Rule' AND agency_code IS NOT NULL
-          AND TRY_CAST(posted_date AS DATE) >= DATE '2010-01-01'
-      ),
-      finals AS (
-        SELECT docket_id
-        FROM read_parquet('${R2}/documents.parquet')
-        WHERE document_type = 'Rule'
-      )
-      SELECT p.agency_code, COUNT(*) AS n
-      FROM props p JOIN finals f USING (docket_id)
-      GROUP BY 1 ORDER BY n DESC LIMIT ${TOP_N}
-    `)
+    getTopRulemakingAgencies(TOP_N)
       .then(top => {
         if (cancelled) return null;
         const codes = top.map(t => t.agency_code);
@@ -146,7 +133,7 @@ export function LifecyclePanel({ agencyCode }: LifecyclePanelProps = {}) {
         setLoading(false);
       });
     return () => { cancelled = true; };
-  }, [isReady, agencyCode, runQuery, getRulemakingLifecycles]);
+  }, [isReady, agencyCode, getTopRulemakingAgencies, getRulemakingLifecycles]);
 
   const orderedSummary = useMemo(() => {
     const order = new Map(topAgencies.map((c, i) => [c, i]));

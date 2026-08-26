@@ -14,8 +14,9 @@ interface RelatedFederalRegisterProps {
 /**
  * "Federal Register Publications" section on the docket detail page.
  *
- * Queries federal_register.parquet for any FR document whose docket_ids_json
- * contains this docketId. Fail-soft: renders nothing if DuckDB isn't ready or
+ * Reads the fr_docket_links rollup for FR documents linked to this docketId
+ * (docket-sorted, so the lookup prunes row groups rather than scanning the
+ * federal_register file). Fail-soft: renders nothing if DuckDB isn't ready or
  * there are no matches (or a query error — this is a supplementary section, so
  * it simply disappears rather than showing an error card).
  *
