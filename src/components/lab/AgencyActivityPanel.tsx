@@ -7,7 +7,6 @@ import { scaleTime, scaleLinear } from '@visx/scale';
 import { AxisLeft, AxisBottom } from '@visx/axis';
 import { ParentSize } from '@visx/responsive';
 import { useDuckDBService } from '@/lib/duckdb/useDuckDBService';
-import { useDuckDB } from '@/lib/duckdb/context';
 import { getAgencyInfo } from '@/lib/agencyMetadata';
 import { PanelHeader } from '@/components/ui/PanelHeader';
 import { Card } from '@/components/ui/Card';
@@ -90,8 +89,11 @@ interface AgencyActivityPanelProps {
 }
 
 export function AgencyActivityPanel({ agencyCode }: AgencyActivityPanelProps = {}) {
-  const { runQuery } = useDuckDB();
-  const { getDocumentCountsByAgencyMonth, isReady } = useDuckDBService();
+  const {
+    getDocumentCountsByAgencyMonth,
+    getTopAgenciesByDocumentType,
+    isReady,
+  } = useDuckDBService();
   const single = !!agencyCode;
   const [poolAgencies, setPoolAgencies] = useState<string[]>([]);
   const [rows, setRows] = useState<MonthRow[]>([]);
@@ -101,7 +103,6 @@ export function AgencyActivityPanel({ agencyCode }: AgencyActivityPanelProps = {
   useEffect(() => {
     if (!isReady) return;
     let cancelled = false;
-    const R2 = 'https://r2.spicy-regs.dev';
 
     // Single-agency (profile) path: no ranking pass, just this agency's months.
     if (agencyCode) {
@@ -117,14 +118,7 @@ export function AgencyActivityPanel({ agencyCode }: AgencyActivityPanelProps = {
       return () => { cancelled = true; };
     }
 
-    runQuery<{ agency_code: string; n: number }>(`
-      SELECT agency_code, COUNT(*) AS n
-      FROM read_parquet('${R2}/documents.parquet')
-      WHERE document_type = 'Rule'
-        AND TRY_CAST(posted_date AS DATE) >= DATE '${DOMAIN_START_ISO}'
-        AND agency_code IS NOT NULL
-      GROUP BY 1 ORDER BY n DESC LIMIT ${FINDING_POOL_N}
-    `)
+    getTopAgenciesByDocumentType(['Rule'], DOMAIN_START_ISO, FINDING_POOL_N)
       .then(top => {
         if (cancelled) return [];
         const codes = top.map(t => t.agency_code);
@@ -143,7 +137,7 @@ export function AgencyActivityPanel({ agencyCode }: AgencyActivityPanelProps = {
         setLoading(false);
       });
     return () => { cancelled = true; };
-  }, [isReady, agencyCode, runQuery, getDocumentCountsByAgencyMonth]);
+  }, [isReady, agencyCode, getTopAgenciesByDocumentType, getDocumentCountsByAgencyMonth]);
 
   const byAgency = useMemo(() => {
     const map = new Map<string, MonthRow[]>();

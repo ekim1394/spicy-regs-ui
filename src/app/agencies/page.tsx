@@ -23,24 +23,18 @@ export default function AgenciesPage() {
   const { data: countsData } = useAsyncData(() => getAllAgencyCounts(), []);
   const counts = countsData ?? {};
 
-  // Sparklines stay custom: the one batched scan (full documents.parquet, ~57MB)
-  // is deferred to idle so the directory is interactive before it runs. Cached
-  // results make repeat visits instant regardless.
+  // Sparklines read the agency_monthly_volume rollup (~110 KB, already grouped
+  // by agency/year/month), so they no longer wait behind an idle callback — the
+  // scan that deferral protected against was the ~55 MB documents.parquet, and
+  // that path is gone. Fetch immediately so the series paint with the table.
   const [volume, setVolume] = useState<Map<string, { month: string; n: number }[]>>(new Map());
 
   useEffect(() => {
     if (!isReady) return;
     let cancelled = false;
-    const fire = () => {
-      getAgencyMonthlyVolumeBatch(allCodes, 12)
-        .then((v) => { if (!cancelled) setVolume(v); })
-        .catch((err) => console.error('agency volume:', err));
-    };
-    if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(fire, { timeout: 2000 });
-    } else {
-      setTimeout(fire, 0);
-    }
+    getAgencyMonthlyVolumeBatch(allCodes, 12)
+      .then((v) => { if (!cancelled) setVolume(v); })
+      .catch((err) => console.error('agency volume:', err));
     return () => { cancelled = true; };
   }, [isReady, allCodes, getAgencyMonthlyVolumeBatch]);
 
