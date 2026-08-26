@@ -1368,6 +1368,35 @@ export function useDuckDBService() {
     [runCachedQuery, isReady]
   );
 
+  /**
+   * Rulemaking lifecycles: the agencies with the most completed Proposed→Rule
+   * pairs. Used by /lab's LifecyclePanel to pick which agencies to chart when
+   * no single agency is in view.
+   *
+   * Reads the rollup (kind = 'pair'), so ranking no longer self-joins the
+   * ~57 MB documents.parquet twice just to obtain a handful of agency codes.
+   * Note this counts only pairs where the final rule is dated at or after the
+   * proposal — the guard build_rulemaking_lifecycles applies — so ranks differ
+   * slightly from the raw document self-join this replaced.
+   */
+  const getTopRulemakingAgencies = useCallback(
+    async (limit = 8): Promise<{ agency_code: string; n: number }[]> => {
+      if (!isReady) throw new Error('DuckDB not ready');
+
+      const rows = await runCachedQuery<{ agency_code: string; n: number }>(`
+        SELECT agency_code, COUNT(*) AS n
+        FROM ${rulemakingLifecyclesRef()}
+        WHERE kind = 'pair' AND agency_code IS NOT NULL
+        GROUP BY agency_code
+        ORDER BY n DESC
+        LIMIT ${Math.max(1, Math.floor(limit))}
+      `, ROLLUP_CACHE);
+
+      return rows.map(r => ({ agency_code: r.agency_code, n: Number(r.n ?? 0) }));
+    },
+    [runCachedQuery, isReady]
+  );
+
   /* ──────────── Discovery rail + agency / docket / document queries ──────────── */
 
   /**
@@ -1605,6 +1634,7 @@ export function useDuckDBService() {
     getRandomDocketsWithComments,
     getRulemakingLifecycles,
     getRulemakingLifecycleBenchmark,
+    getTopRulemakingAgencies,
     getDiscoverySignals,
     getCommentVolumeByDay,
     getDocumentById,
