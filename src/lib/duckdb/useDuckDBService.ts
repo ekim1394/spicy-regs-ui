@@ -2,6 +2,10 @@
 
 import { useCallback, useRef } from "react";
 import { useDuckDB, R2_BASE_URL } from "./context";
+import {
+  buildTopAgenciesByDocumentTypeQuery,
+  buildTopRulemakingAgenciesQuery,
+} from "./rankingQueries";
 import { RegulationsDataTypes } from "@/lib/db/models";
 import { TOPIC_MAPPINGS, type TopicKey } from "@/lib/feedFilters";
 import type { FederalRegisterDoc, FRFilters } from "@/lib/fr/types";
@@ -1383,14 +1387,36 @@ export function useDuckDBService() {
     async (limit = 8): Promise<{ agency_code: string; n: number }[]> => {
       if (!isReady) throw new Error('DuckDB not ready');
 
-      const rows = await runCachedQuery<{ agency_code: string; n: number }>(`
-        SELECT agency_code, COUNT(*) AS n
-        FROM ${rulemakingLifecyclesRef()}
-        WHERE kind = 'pair' AND agency_code IS NOT NULL
-        GROUP BY agency_code
-        ORDER BY n DESC
-        LIMIT ${Math.max(1, Math.floor(limit))}
-      `, ROLLUP_CACHE);
+      const rows = await runCachedQuery<{ agency_code: string; n: number }>(
+        buildTopRulemakingAgenciesQuery(R2_BASE_URL, limit), ROLLUP_CACHE);
+
+      return rows.map(r => ({ agency_code: r.agency_code, n: Number(r.n ?? 0) }));
+    },
+    [runCachedQuery, isReady]
+  );
+
+  /**
+   * Agencies posting the most documents of the given types since `since`.
+   * Used by /lab's AgencyActivityPanel to pick the small-multiples pool when
+   * no single agency is in view.
+   *
+   * Reads agency_monthly_volume (~110 KB) instead of scanning the ~55 MB
+   * documents.parquet for a handful of agency codes. `since` must be a
+   * first-of-month date — the rollup buckets by year/month, so that is what
+   * makes the boundary exact.
+   */
+  const getTopAgenciesByDocumentType = useCallback(
+    async (
+      documentTypes: string[],
+      since: string,
+      limit = 20
+    ): Promise<{ agency_code: string; n: number }[]> => {
+      if (!isReady) throw new Error('DuckDB not ready');
+      if (documentTypes.length === 0) return [];
+
+      const rows = await runCachedQuery<{ agency_code: string; n: number }>(
+        buildTopAgenciesByDocumentTypeQuery(R2_BASE_URL, documentTypes, since, limit),
+        ROLLUP_CACHE);
 
       return rows.map(r => ({ agency_code: r.agency_code, n: Number(r.n ?? 0) }));
     },
@@ -1635,6 +1661,7 @@ export function useDuckDBService() {
     getRulemakingLifecycles,
     getRulemakingLifecycleBenchmark,
     getTopRulemakingAgencies,
+    getTopAgenciesByDocumentType,
     getDiscoverySignals,
     getCommentVolumeByDay,
     getDocumentById,
