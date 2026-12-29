@@ -6,6 +6,9 @@ import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { SectionLabel } from '@/components/ui/SectionLabel';
+import { useSourceQueries } from '@/lib/duckdb/useSourceQueries';
+import { useAsyncData } from '@/lib/hooks/useAsyncData';
+import { getOwnDocketAgency } from '@/lib/ownDocketAgencies';
 import { useDuckDBService } from '@/lib/duckdb/useDuckDBService';
 import { getAgencyInfo, getParentDept, formatCount } from '@/lib/agencyMetadata';
 
@@ -62,16 +65,24 @@ export function AgencyIdentity({
 
   const { getAgencyStats, isReady } = useDuckDBService();
   const [fetched, setFetched] = useState<AgencyStats | undefined>();
-  const stats = statsProp ?? fetched;
+  // Agencies outside regulations.gov are zeros in agency_stats; count their own tables.
+  const own = getOwnDocketAgency(agencyCode);
+  const { getOwnDocketCounts } = useSourceQueries();
+  const { data: ownCounts } = useAsyncData(
+    () => getOwnDocketCounts(agencyCode), [agencyCode], { enabled: !!own && !statsProp },
+  );
+  const stats = statsProp ?? (own
+    ? ownCounts && { docketCount: ownCounts.dockets, commentCount: ownCounts.comments }
+    : fetched);
 
   useEffect(() => {
-    if (statsProp || !isReady || !agencyCode) return;
+    if (statsProp || own || !isReady || !agencyCode) return;
     let cancelled = false;
     getAgencyStats(agencyCode)
       .then((s) => { if (!cancelled) setFetched(s); })
       .catch((err) => console.error('AgencyIdentity stats:', err));
     return () => { cancelled = true; };
-  }, [statsProp, isReady, agencyCode, getAgencyStats]);
+  }, [statsProp, own, isReady, agencyCode, getAgencyStats]);
 
   return (
     <Card variant="gradient" className="relative overflow-hidden">
@@ -116,13 +127,13 @@ export function AgencyIdentity({
             <div className="text-base font-bold text-[var(--foreground)]">
               {stats ? formatCount(stats.docketCount) : '—'}
             </div>
-            <div className="text-[10px] text-[var(--muted)]">dockets</div>
+            <div className="text-[10px] text-[var(--muted)]">{own?.rulemakingsLabel ?? 'dockets'}</div>
           </div>
           <div>
             <div className="text-base font-bold text-[var(--foreground)]">
               {stats ? formatCount(stats.commentCount) : '—'}
             </div>
-            <div className="text-[10px] text-[var(--muted)]">comments</div>
+            <div className="text-[10px] text-[var(--muted)]">{own?.commentsStatLabel ?? 'comments'}</div>
           </div>
         </div>
 

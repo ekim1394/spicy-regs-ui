@@ -6,15 +6,17 @@ import { useDuckDB, R2_BASE_URL } from './context';
 import { ROLLUP_CACHE, DETAIL_CACHE, LIST_CACHE } from './cachePresets';
 import {
   buildAgendaForDocketQuery,
+  buildCountQuery,
   buildLitigationForAgencyQuery,
   buildOwnDocketCountsQuery,
   buildSourceQuery,
   buildStatsQuery,
+  ownDocketPredicates,
   type SourceQueryOpts,
 } from '@/lib/sources/query';
 import { SOURCES, FEDERAL_REGISTER_ENTRY, getSource } from '@/lib/sources/registry';
-import type { SourceDef, SourceRow, SourceStats } from '@/lib/sources/types';
-import { getOwnDocketAgency } from '@/lib/ownDocketAgencies';
+import type { SourceCardModel, SourceDef, SourceRow, SourceStats } from '@/lib/sources/types';
+import { getOwnDocketAgency, nativeDocketId } from '@/lib/ownDocketAgencies';
 import { stripQuotes } from '@/lib/utils/fieldFormat';
 
 /**
@@ -144,5 +146,63 @@ export function useSourceQueries() {
     [runCachedQuery, isReady],
   );
 
-  return { getSourceRows, getSourceStats, getOwnDocketCounts, getAgendaForDocket, getLitigationForAgency, isReady };
+  /** One docket of an own-docket agency as a card model, or null if there's no such docket. */
+  const getOwnDocket = useCallback(
+    async (code: string, docketId: string): Promise<SourceCardModel | null> => {
+      if (!isReady) throw new Error('DuckDB not ready');
+      const own = getOwnDocketAgency(code);
+      const nativeId = nativeDocketId(code, docketId);
+      if (!own || !nativeId) return null;
+      const def = getSource(own.rulemakings)!;
+      const where = ownDocketPredicates(own, nativeId).docket;
+      const [row] = await runCachedQuery<Record<string, unknown>>(
+        buildSourceQuery(def, R2_BASE_URL, { where, limit: 1, offset: 0 }),
+        DETAIL_CACHE,
+      );
+      return row ? def.toCard(normalizeSourceRow(row)) : null;
+    },
+    [runCachedQuery, isReady],
+  );
+
+  /** How many public comments an own-docket agency's docket has. */
+  const getOwnDocketCommentCount = useCallback(
+    async (code: string, docketId: string): Promise<number> => {
+      if (!isReady) throw new Error('DuckDB not ready');
+      const own = getOwnDocketAgency(code);
+      const nativeId = nativeDocketId(code, docketId);
+      if (!own || !nativeId) return 0;
+      const [row] = await runCachedQuery<{ n: unknown }>(
+        buildCountQuery(
+          getSource(own.comments)!.table,
+          ownDocketPredicates(own, nativeId).comments,
+          R2_BASE_URL,
+        ),
+        DETAIL_CACHE,
+      );
+      return Number(row?.n ?? 0);
+    },
+    [runCachedQuery, isReady],
+  );
+
+  /** The first `limit` public comments on one own-docket agency's docket. */
+  const getOwnDocketComments = useCallback(
+    async (code: string, docketId: string, limit: number): Promise<SourceCardModel[]> => {
+      if (!isReady) throw new Error('DuckDB not ready');
+      const own = getOwnDocketAgency(code);
+      const nativeId = nativeDocketId(code, docketId);
+      if (!own || !nativeId) return [];
+      const def = getSource(own.comments)!;
+      const where = ownDocketPredicates(own, nativeId).comments;
+      const rows = await runCachedQuery<Record<string, unknown>>(
+        buildSourceQuery(def, R2_BASE_URL, { where, limit, offset: 0 }),
+        LIST_CACHE,
+      );
+      return rows.map(normalizeSourceRow).map(def.toCard);
+    },
+    [runCachedQuery, isReady],
+  );
+
+  return {
+    getOwnDocket, getOwnDocketCommentCount, getOwnDocketComments,
+    getSourceRows, getSourceStats, getOwnDocketCounts, getAgendaForDocket, getLitigationForAgency, isReady };
 }

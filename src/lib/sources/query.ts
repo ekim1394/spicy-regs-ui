@@ -1,4 +1,5 @@
 import { sqlStr } from '@/lib/duckdb/sql';
+import { nativeIdSql, type OwnDocketAgency } from '@/lib/ownDocketAgencies';
 import type { SourceDef } from './types';
 
 /**
@@ -19,6 +20,8 @@ export interface SourceQueryOpts {
   filterValues?: Record<string, string>;
   /** Key into def.sortOptions; falls back to def.defaultSort. */
   sortKey?: string;
+  /** Extra SQL predicate from code, never from user input. */
+  where?: string;
   limit: number;
   offset: number;
 }
@@ -39,6 +42,8 @@ export function buildSourceQuery(
     const like = `'%${escaped}%' ESCAPE '\\'`;
     conditions.push(`(${def.searchFields.map((f) => `${f} ILIKE ${like}`).join(' OR ')})`);
   }
+
+  if (opts.where) conditions.push(`(${opts.where})`);
 
   for (const filter of def.filters) {
     const value = opts.filterValues?.[filter.param];
@@ -125,6 +130,26 @@ export function buildLitigationForAgencyQuery(
     ORDER BY date_filed DESC NULLS LAST, ${def.tiebreak}
     LIMIT ${Math.floor(limit)}
   `;
+}
+
+/** Predicates finding one own-docket agency's docket, and the public comments on it. */
+export function ownDocketPredicates(
+  own: OwnDocketAgency,
+  nativeId: string,
+): { docket: string; comments: string } {
+  const id = sqlStr(nativeId);
+  const onDocket = own.commentsIdIsList
+    ? `contains(${nativeIdSql(own.commentsIdColumn)}, '"${id}"')`
+    : `${nativeIdSql(own.commentsIdColumn)} = '${id}'`;
+  return {
+    docket: `${nativeIdSql(own.idColumn)} = '${id}'`,
+    comments: own.commentsWhere ? `${onDocket} AND ${own.commentsWhere}` : onDocket,
+  };
+}
+
+/** Number of rows in a source matching a predicate from `ownDocketPredicates`. */
+export function buildCountQuery(table: string, where: string, baseUrl: string): string {
+  return `SELECT COUNT(*) AS n FROM ${sourceRef(table, baseUrl)} WHERE ${where}`;
 }
 
 /** Docket and public-comment totals for an agency that runs its own dockets. */
