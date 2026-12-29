@@ -203,6 +203,13 @@
     "favicon": "https://www.google.com/s2/favicons?domain=www.consumerfinance.gov&sz=128"
   },
   {
+    "code": "CFTC",
+    "name": "Commodity Futures Trading Commission",
+    "description": "Regulates U.S. futures, options, and swaps markets.",
+    "website": "https://www.cftc.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.cftc.gov&sz=128"
+  },
+  {
     "code": "CISA",
     "name": "Cybersecurity and Infrastructure Security Agency",
     "description": null,
@@ -616,11 +623,25 @@
     "favicon": "https://www.google.com/s2/favicons?domain=www.fmc.gov&sz=128"
   },
   {
+    "code": "FMCS",
+    "name": "Federal Mediation and Conciliation Service",
+    "description": "Provides mediation and arbitration services for labor-management disputes.",
+    "website": "https://www.fmcs.gov/",
+    "favicon": null
+  },
+  {
     "code": "FMCSA",
     "name": "Federal Motor Carrier Safety Administration",
     "description": null,
     "website": "https://www.fmcsa.dot.gov/",
     "favicon": "https://www.google.com/s2/favicons?domain=www.fmcsa.dot.gov&sz=128"
+  },
+  {
+    "code": "FNA",
+    "name": "Food and Nutrition Administration",
+    "description": "Runs federal nutrition assistance programs such as SNAP and school meals. Formerly the Food and Nutrition Service (FNS).",
+    "website": "https://www.fna.usda.gov/",
+    "favicon": null
   },
   {
     "code": "FNS",
@@ -826,6 +847,13 @@
     "favicon": null
   },
   {
+    "code": "MMA",
+    "name": "Marine Minerals Administration",
+    "description": "Oversees offshore energy and mineral development. Formed in 2026 by combining BOEM and BSEE.",
+    "website": null,
+    "favicon": null
+  },
+  {
     "code": "MMS",
     "name": "Minerals Management Service",
     "description": null,
@@ -985,6 +1013,13 @@
     "description": null,
     "website": "https://www.ntsb.gov/Pages/default.aspx",
     "favicon": null
+  },
+  {
+    "code": "OA",
+    "name": "Office of Administration",
+    "description": "Provides administrative services to the Executive Office of the President.",
+    "website": null,
+    "favicon": "https://www.google.com/s2/favicons?domain=www.whitehouse.gov&sz=128"
   },
   {
     "code": "OCC",

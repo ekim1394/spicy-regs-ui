@@ -56,12 +56,15 @@ const CURATED_EXTRAS: Record<string, Partial<AgencyInfo>> = {
   },
   SEC: {
     color: 'var(--agency-sec)',
-    relatedAgencies: ['PCAOB', 'FRS', 'FDIC', 'FTC', 'DOJ'],
+    relatedAgencies: ['CFTC', 'PCAOB', 'FRS', 'FDIC', 'FTC', 'DOJ'],
     links: [
       { label: 'regulations.gov', url: 'https://www.regulations.gov' },
       { label: 'sec.gov', url: 'https://www.sec.gov' },
     ],
   },
+  CFTC: { relatedAgencies: ['SEC', 'FRS', 'FDIC', 'FERC', 'TREAS'] },
+  FNA: { relatedAgencies: ['FNS', 'USDA', 'FSIS', 'AMS', 'HHS'] },
+  MMA: { relatedAgencies: ['BOEM', 'BSEE', 'ONRR', 'DOI'] },
   FDIC: { relatedAgencies: ['FRS', 'OCC', 'NCUA', 'CFPB', 'SEC'] },
   FRS: { relatedAgencies: ['FDIC', 'OCC', 'NCUA', 'CFPB', 'SEC'] },
   PCAOB: { relatedAgencies: ['SEC', 'FDIC', 'FRS'] },
@@ -234,7 +237,7 @@ export const UNGROUPED_DEPT = 'Other agencies';
 export const DEPARTMENT_MAP: { dept: string; codes: string[] }[] = [
   { dept: 'Agriculture', codes: [
     'USDA', 'AMS', 'APHIS', 'ARS', 'CCC', 'CSREES', 'ERS', 'FAS', 'FCIC',
-    'FNS', 'FPAC', 'FS', 'FSA', 'FSIS', 'GIPSA', 'NAL', 'NASS', 'NIFA',
+    'FNA', 'FNS', 'FPAC', 'FS', 'FSA', 'FSIS', 'GIPSA', 'NAL', 'NASS', 'NIFA',
     'NRCS', 'RBS', 'RHS', 'RMA', 'RTB', 'RUS', 'USDAIG',
   ] },
   { dept: 'Commerce', codes: [
@@ -256,7 +259,7 @@ export const DEPARTMENT_MAP: { dept: string; codes: string[] }[] = [
   ] },
   { dept: 'Housing & Urban Development', codes: ['HUD'] },
   { dept: 'Interior', codes: [
-    'DOI', 'BIA', 'BLM', 'BOEM', 'BOR', 'BSEE', 'FWS', 'MMS', 'NPS',
+    'DOI', 'BIA', 'BLM', 'BOEM', 'BOR', 'BSEE', 'FWS', 'MMA', 'MMS', 'NPS',
     'ONRR', 'OSM', 'USGS',
   ] },
   { dept: 'Justice', codes: [
@@ -277,10 +280,10 @@ export const DEPARTMENT_MAP: { dept: string; codes: string[] }[] = [
   { dept: 'Veterans Affairs', codes: ['VA'] },
   { dept: 'Environmental Protection Agency', codes: ['EPA', 'EAB'] },
   { dept: 'Executive Office of the President', codes: [
-    'OMB', 'OSTP', 'ONDCP', 'ONCD', 'IPEC', 'CEQ', 'USTR', 'OFPP', 'NSPC',
+    'OMB', 'OA', 'OSTP', 'ONDCP', 'ONCD', 'IPEC', 'CEQ', 'USTR', 'OFPP', 'NSPC',
   ] },
   { dept: 'Independent agencies', codes: [
-    'SEC', 'FCC', 'FDIC', 'FEC', 'FRS', 'PCAOB', 'FTC', 'CFPB', 'CPSC', 'CSB', 'EEOC', 'EIB', 'FMC',
+    'SEC', 'FCC', 'FDIC', 'FEC', 'FRS', 'PCAOB', 'FTC', 'CFPB', 'CFTC', 'CPSC', 'CSB', 'EEOC', 'EIB', 'FMC', 'FMCS',
     'FRTIB', 'GSA', 'NARA', 'NASA', 'NCUA', 'NLRB', 'NRC', 'NSF', 'NTSB',
     'OPM', 'PBGC', 'PCLOB', 'SBA', 'SSA', 'NIGC', 'ASC', 'FFIEC',
   ] },

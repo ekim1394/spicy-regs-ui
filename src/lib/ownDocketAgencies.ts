@@ -64,6 +64,7 @@ export const OWN_DOCKET_AGENCIES: Record<string, OwnDocketAgency> = {
     comments: 'pcaob-comments',
     commentsLabel: 'Recent comments',
     commentsWhere: "comment_round IS DISTINCT FROM 'Public Meeting Statements'",
+    commentsFilter: { param: 'type', value: 'Comment Letters' },
   },
   FEC: {
     rulemakings: 'fec-rulemakings',
@@ -71,7 +72,7 @@ export const OWN_DOCKET_AGENCIES: Record<string, OwnDocketAgency> = {
     comments: 'fec-rulemaking-documents',
     commentsLabel: 'Recent comments',
     commentsWhere: 'is_public_comment',
-    commentsFilter: { param: 'category', value: 'Comments and Ex Parte Communications' },
+    commentsFilter: { param: 'category', value: 'Public Comments' },
   },
   CRB: {
     rulemakings: 'crb-proceedings',
