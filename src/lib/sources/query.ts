@@ -127,6 +127,21 @@ export function buildLitigationForAgencyQuery(
   `;
 }
 
+/** Docket and public-comment totals for an agency that runs its own dockets. */
+export function buildOwnDocketCountsQuery(
+  rulemakingsTable: string,
+  commentsTable: string,
+  commentsWhere: string | undefined,
+  baseUrl: string,
+): string {
+  return `
+    SELECT
+      (SELECT COUNT(*) FROM ${sourceRef(rulemakingsTable, baseUrl)}) AS dockets,
+      (SELECT COUNT(*) FROM ${sourceRef(commentsTable, baseUrl)}
+        ${commentsWhere ? `WHERE ${commentsWhere}` : ''}) AS comments
+  `;
+}
+
 /** One entry of the index-page stats query. */
 export interface StatsEntry {
   table: string;

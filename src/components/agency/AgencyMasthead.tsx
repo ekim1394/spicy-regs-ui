@@ -6,8 +6,10 @@ import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { useDuckDBService } from '@/lib/duckdb/useDuckDBService';
+import { useSourceQueries } from '@/lib/duckdb/useSourceQueries';
 import { useAsyncData } from '@/lib/hooks/useAsyncData';
 import { getAgencyInfo, getParentDept, formatCount } from '@/lib/agencyMetadata';
+import { getOwnDocketAgency } from '@/lib/ownDocketAgencies';
 
 export interface AgencyMastheadProps {
   /** Agency code, e.g. "EPA". */
@@ -32,7 +34,16 @@ export function AgencyMasthead({ agencyCode }: AgencyMastheadProps) {
   // Stats degrade gracefully to "—" while loading or on error — the masthead is
   // an identity band, so a failed count shouldn't blow up the header layout.
   const { data: stats } = useAsyncData(
-    () => getAgencyStats(agencyCode), [agencyCode], { enabled: !!agencyCode },
+    () => getAgencyStats(agencyCode), [agencyCode],
+    { enabled: !!agencyCode && !getOwnDocketAgency(agencyCode) },
+  );
+
+  // Agencies outside regulations.gov: counts come from their own tables, and
+  // the feed holds none of their dockets, so the CTA opens their source page.
+  const own = getOwnDocketAgency(agencyCode);
+  const { getOwnDocketCounts } = useSourceQueries();
+  const { data: ownCounts } = useAsyncData(
+    () => getOwnDocketCounts(agencyCode), [agencyCode], { enabled: !!own },
   );
 
   return (
@@ -69,7 +80,11 @@ export function AgencyMasthead({ agencyCode }: AgencyMastheadProps) {
           </div>
 
           <Button asChild variant="primary" className="text-sm sm:self-end flex-none">
-            <Link href={`/feed?agency=${agencyCode}`}>View all dockets →</Link>
+            {own ? (
+              <Link href={`/sources/${own.rulemakings}`}>View all {own.rulemakingsLabel} →</Link>
+            ) : (
+              <Link href={`/feed?agency=${agencyCode}`}>View all dockets →</Link>
+            )}
           </Button>
         </div>
 
@@ -77,11 +92,27 @@ export function AgencyMasthead({ agencyCode }: AgencyMastheadProps) {
           {agency.description}
         </p>
 
+        {own && (
+          <p className="text-xs text-[var(--muted-foreground)] mt-2">
+            Runs its own dockets outside regulations.gov, so they don&apos;t appear in the feed or
+            search.
+          </p>
+        )}
+
         {/* Scale: dockets · documents · comments */}
         <div className="flex flex-wrap gap-x-8 gap-y-3 mt-5">
-          <Stat label="dockets" value={stats?.docketCount} />
-          <Stat label="documents" value={stats?.documentCount} />
-          <Stat label="comments" value={stats?.commentCount} />
+          {own ? (
+            <>
+              <Stat label={own.rulemakingsLabel} value={ownCounts?.dockets} />
+              <Stat label={own.commentsStatLabel ?? 'comments'} value={ownCounts?.comments} />
+            </>
+          ) : (
+            <>
+              <Stat label="dockets" value={stats?.docketCount} />
+              <Stat label="documents" value={stats?.documentCount} />
+              <Stat label="comments" value={stats?.commentCount} />
+            </>
+          )}
         </div>
       </div>
     </Card>

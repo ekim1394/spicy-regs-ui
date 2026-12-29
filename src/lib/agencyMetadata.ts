@@ -56,12 +56,16 @@ const CURATED_EXTRAS: Record<string, Partial<AgencyInfo>> = {
   },
   SEC: {
     color: 'var(--agency-sec)',
-    relatedAgencies: ['CFTC', 'FTC', 'DOJ'],
+    relatedAgencies: ['PCAOB', 'FRS', 'FDIC', 'FTC', 'DOJ'],
     links: [
       { label: 'regulations.gov', url: 'https://www.regulations.gov' },
       { label: 'sec.gov', url: 'https://www.sec.gov' },
     ],
   },
+  FDIC: { relatedAgencies: ['FRS', 'OCC', 'NCUA', 'CFPB', 'SEC'] },
+  FRS: { relatedAgencies: ['FDIC', 'OCC', 'NCUA', 'CFPB', 'SEC'] },
+  PCAOB: { relatedAgencies: ['SEC', 'FDIC', 'FRS'] },
+  CRB: { relatedAgencies: ['PTO', 'FCC'] },
   USDA: {
     color: 'var(--agency-usda)',
     relatedAgencies: ['EPA', 'FDA', 'DOI'],
@@ -276,10 +280,11 @@ export const DEPARTMENT_MAP: { dept: string; codes: string[] }[] = [
     'OMB', 'OSTP', 'ONDCP', 'ONCD', 'IPEC', 'CEQ', 'USTR', 'OFPP', 'NSPC',
   ] },
   { dept: 'Independent agencies', codes: [
-    'SEC', 'FCC', 'FTC', 'CFPB', 'CPSC', 'CSB', 'EEOC', 'EIB', 'FMC',
+    'SEC', 'FCC', 'FDIC', 'FEC', 'FRS', 'PCAOB', 'FTC', 'CFPB', 'CPSC', 'CSB', 'EEOC', 'EIB', 'FMC',
     'FRTIB', 'GSA', 'NARA', 'NASA', 'NCUA', 'NLRB', 'NRC', 'NSF', 'NTSB',
     'OPM', 'PBGC', 'PCLOB', 'SBA', 'SSA', 'NIGC', 'ASC', 'FFIEC',
   ] },
+  { dept: 'Library of Congress', codes: ['CRB'] },
 ];
 
 /** Reverse lookup: agency code → parent department label. */

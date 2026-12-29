@@ -7,8 +7,9 @@ import { DuckDBInstance } from '@duckdb/node-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { DATA_BASE_URL } from '../dataHost';
-import { buildSourceQuery, buildStatsQuery } from './query';
-import { SOURCES } from './registry';
+import { OWN_DOCKET_AGENCIES } from '../ownDocketAgencies';
+import { buildOwnDocketCountsQuery, buildSourceQuery, buildStatsQuery } from './query';
+import { getSource, SOURCES } from './registry';
 
 let instance: DuckDBInstance;
 
@@ -54,4 +55,19 @@ describe.concurrent('live source queries', () => {
     expect(Number(stats.n)).toBeGreaterThan(0);
     if (def.recencyExpr) expect(stats.latest).toBeTruthy();
   }, 90000);
+});
+
+describe.concurrent('own-docket agency counts', () => {
+  it.each(Object.entries(OWN_DOCKET_AGENCIES))('%s', async (_code, own) => {
+    const conn = await instance.connect();
+    const sql = buildOwnDocketCountsQuery(
+      getSource(own.rulemakings)!.table,
+      getSource(own.comments)!.table,
+      own.commentsWhere,
+      DATA_BASE_URL,
+    );
+    const [row] = (await conn.runAndReadAll(sql)).getRowObjects();
+    expect(Number(row.dockets)).toBeGreaterThan(0);
+    expect(Number(row.comments)).toBeGreaterThan(0);
+  }, 60000);
 });

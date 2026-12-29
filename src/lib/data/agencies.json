@@ -252,6 +252,13 @@
     "favicon": "https://www.google.com/s2/favicons?domain=www.cpsc.gov&sz=128"
   },
   {
+    "code": "CRB",
+    "name": "Copyright Royalty Board",
+    "description": "Sets royalty rates and distributes royalties for statutory copyright licenses.",
+    "website": "https://www.crb.gov/",
+    "favicon": null
+  },
+  {
     "code": "CSB",
     "name": "Chemical Safety and Hazard Investigation Board",
     "description": null,
@@ -511,6 +518,13 @@
     "favicon": "https://www.google.com/s2/favicons?domain=www.fbi.gov&sz=128"
   },
   {
+    "code": "FCC",
+    "name": "Federal Communications Commission",
+    "description": "Regulates radio, television, wire, satellite, and cable communications.",
+    "website": "https://www.fcc.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.fcc.gov&sz=128"
+  },
+  {
     "code": "FCIC",
     "name": "Federal Crop Insurance Corporation",
     "description": null,
@@ -530,6 +544,20 @@
     "description": "Ensuring the safety of food, drugs, medical devices, cosmetics, and tobacco products.",
     "website": "https://www.fda.gov/",
     "favicon": null
+  },
+  {
+    "code": "FDIC",
+    "name": "Federal Deposit Insurance Corporation",
+    "description": "Insures bank deposits and supervises financial institutions.",
+    "website": "https://www.fdic.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.fdic.gov&sz=128"
+  },
+  {
+    "code": "FEC",
+    "name": "Federal Election Commission",
+    "description": "Administers and enforces federal campaign finance law.",
+    "website": "https://www.fec.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.fec.gov&sz=128"
   },
   {
     "code": "FEMA",
@@ -614,6 +642,13 @@
     "description": null,
     "website": "https://railroads.dot.gov/",
     "favicon": "https://www.google.com/s2/favicons?domain=railroads.dot.gov&sz=128"
+  },
+  {
+    "code": "FRS",
+    "name": "Federal Reserve System",
+    "description": "The U.S. central bank: sets monetary policy and supervises banks.",
+    "website": "https://www.federalreserve.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.federalreserve.gov&sz=128"
   },
   {
     "code": "FRTIB",
@@ -1085,6 +1120,13 @@
     "favicon": null
   },
   {
+    "code": "PCAOB",
+    "name": "Public Company Accounting Oversight Board",
+    "description": "Oversees the audits of public companies and broker-dealers. Its rules need SEC approval.",
+    "website": "https://pcaobus.org/",
+    "favicon": "https://www.google.com/s2/favicons?domain=pcaobus.org&sz=128"
+  },
+  {
     "code": "PCLOB",
     "name": "Privacy and Civil Liberties Oversight Board",
     "description": null,
@@ -1167,6 +1209,13 @@
     "description": null,
     "website": "http://www.sba.gov/",
     "favicon": "https://www.google.com/s2/favicons?domain=www.sba.gov&sz=128"
+  },
+  {
+    "code": "SEC",
+    "name": "Securities and Exchange Commission",
+    "description": "Protects investors and oversees securities markets.",
+    "website": "https://www.sec.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.sec.gov&sz=128"
   },
   {
     "code": "SLSDC",
