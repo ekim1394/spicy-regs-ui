@@ -9,16 +9,21 @@ import {
   Landmark,
   Newspaper,
   ScrollText,
+  Stamp,
+  Users,
   Vote,
   type LucideIcon,
 } from 'lucide-react';
 
+import { INDEPENDENT_SOURCES } from './independentSources';
+import { STATE_SOURCES } from './stateSources';
 import type { SourceCategory, SourceDef } from './types';
 import {
   agendaEditionLabel,
   billLabel,
   cfrCitation,
   congressBillUrl,
+  countLabel,
   crsReportUrl,
   fecCommitteeUrl,
   filingPeriodLabel,
@@ -37,6 +42,14 @@ export const CATEGORY_META: Record<SourceCategory, { label: string; blurb: strin
     label: 'Rulemaking Lifecycle',
     blurb: 'What agencies plan, publish, and codify — the arc of a regulation.',
   },
+  independent: {
+    label: 'Independent Agencies',
+    blurb: 'Rulemakings and comments from agencies that run their own dockets.',
+  },
+  state: {
+    label: 'State Rulemaking',
+    blurb: 'State regulations, and federal action on state-run programs.',
+  },
   influence: {
     label: 'Organizations & Influence',
     blurb: 'Who shows up around rulemakings — registrants, lobbying, and money.',
@@ -47,7 +60,13 @@ export const CATEGORY_META: Record<SourceCategory, { label: string; blurb: strin
   },
 };
 
-export const CATEGORY_ORDER: SourceCategory[] = ['lifecycle', 'influence', 'oversight'];
+export const CATEGORY_ORDER: SourceCategory[] = [
+  'lifecycle',
+  'independent',
+  'state',
+  'influence',
+  'oversight',
+];
 
 /**
  * Index-page entry for the Federal Register, which already has its own
@@ -243,6 +262,137 @@ export const SOURCES: SourceDef[] = [
       linkLabel: 'govinfo.gov',
     }),
   },
+  {
+    key: 'oira-reviews',
+    table: 'oira_reviews',
+    label: 'OIRA Reviews',
+    description:
+      'White House (OIRA) reviews of significant rules under Executive Order 12866 since 1981, including rules still under review.',
+    category: 'lifecycle',
+    provider: 'reginfo.gov',
+    icon: Stamp,
+    selectCols:
+      'rin, agency_code, agency_name, title, stage, review_status, review_outcome, received_date, concluded_date, review_days, economically_significant',
+    searchFields: ['title', 'rin', 'agency_name', 'agency_code'],
+    // The export has no review ID, so the tiebreak spans the identifying columns.
+    tiebreak: 'received_date DESC, rin ASC, stage ASC, concluded_date ASC, title ASC',
+    defaultSort: 'recent',
+    sortOptions: [
+      { key: 'recent', label: 'Recently received', orderBy: 'received_date DESC NULLS LAST' },
+      { key: 'concluded', label: 'Recently concluded', orderBy: 'concluded_date DESC NULLS LAST' },
+      { key: 'longest', label: 'Longest review', orderBy: 'review_days DESC NULLS LAST' },
+    ],
+    filters: [
+      {
+        param: 'status',
+        label: 'Status',
+        field: 'review_status',
+        options: [
+          { value: '', label: 'All statuses' },
+          { value: 'Under Review', label: 'Under review' },
+          { value: 'Concluded', label: 'Concluded' },
+        ],
+      },
+      {
+        param: 'stage',
+        label: 'Stage',
+        field: 'stage',
+        options: [
+          { value: '', label: 'All stages' },
+          { value: 'Prerule', label: 'Prerule' },
+          { value: 'Proposed Rule', label: 'Proposed Rule' },
+          { value: 'Interim Final Rule', label: 'Interim Final Rule' },
+          { value: 'Final Rule', label: 'Final Rule' },
+          { value: 'Notice', label: 'Notice' },
+        ],
+      },
+      {
+        param: 'significant',
+        label: 'Significance',
+        field: 'economically_significant',
+        options: [
+          { value: '', label: 'Any significance' },
+          { value: 'Yes', label: 'Economically significant' },
+        ],
+      },
+    ],
+    recencyExpr: 'CAST(MAX(TRY_CAST(received_date AS DATE)) AS VARCHAR)',
+    toCard: (row) => ({
+      id: `${row.rin}-${row.received_date}-${row.stage}-${row.concluded_date}`,
+      chips: [
+        row.agency_code ? { label: row.agency_code, variant: 'accent' as const } : null,
+        row.stage ? { label: row.stage } : null,
+        row.economically_significant === 'Yes' ? { label: 'Economically significant' } : null,
+        row.rin ? { label: row.rin, variant: 'code' as const } : null,
+      ].filter((c) => c !== null),
+      title: row.title || '(untitled review)',
+      href: null,
+      body:
+        [row.agency_name, row.review_outcome ?? row.review_status].filter(Boolean).join(' · ') ||
+        null,
+      metaLeft: formatDate(row.received_date) ? `Received ${formatDate(row.received_date)}` : null,
+      metaRight: formatDate(row.concluded_date)
+        ? `Concluded ${formatDate(row.concluded_date)}${
+            countLabel(row.review_days, 'day') ? ` after ${countLabel(row.review_days, 'day')}` : ''
+          }`
+        : null,
+    }),
+  },
+  {
+    key: 'oira-meetings',
+    table: 'oira_meetings',
+    label: 'OIRA Meetings',
+    description:
+      'Meetings OIRA held with outside groups about rules under review. One row per requesting organization.',
+    category: 'lifecycle',
+    provider: 'reginfo.gov',
+    caveat: '2024 meetings only',
+    icon: Users,
+    selectCols:
+      'meeting_id, rin, agency_code, agency_name, title, rule_stage, meeting_date, meeting_status, requestor_organization, requestor_name, url',
+    searchFields: ['title', 'requestor_organization', 'requestor_name', 'rin', 'agency_name'],
+    tiebreak: 'meeting_id ASC, requestor_organization ASC, requestor_name ASC',
+    defaultSort: 'recent',
+    sortOptions: [
+      { key: 'recent', label: 'Most recent', orderBy: 'meeting_date DESC NULLS LAST' },
+      { key: 'oldest', label: 'Oldest', orderBy: 'meeting_date ASC NULLS LAST' },
+    ],
+    filters: [
+      {
+        param: 'stage',
+        label: 'Stage',
+        field: 'rule_stage',
+        options: [
+          { value: '', label: 'All stages' },
+          { value: 'Proposed Rule Stage', label: 'Proposed Rule' },
+          { value: 'Final Rule Stage', label: 'Final Rule' },
+          { value: 'Notice Stage', label: 'Notice' },
+        ],
+      },
+    ],
+    recencyExpr: 'CAST(MAX(TRY_CAST(meeting_date AS DATE)) AS VARCHAR)',
+    toCard: (row) => ({
+      id: `${row.meeting_id}-${row.requestor_organization}-${row.requestor_name}`,
+      chips: [
+        row.agency_code ? { label: row.agency_code, variant: 'accent' as const } : null,
+        row.rule_stage ? { label: row.rule_stage } : null,
+        row.meeting_status && row.meeting_status !== 'Completed'
+          ? { label: row.meeting_status }
+          : null,
+        row.rin ? { label: row.rin, variant: 'code' as const } : null,
+      ].filter((c) => c !== null),
+      title: row.title || '(untitled rule)',
+      href: row.url,
+      body: row.requestor_organization ?? row.requestor_name,
+      metaLeft: row.requestor_organization ? row.requestor_name : null,
+      metaRight: formatDate(row.meeting_date) ? `Met ${formatDate(row.meeting_date)}` : null,
+      linkLabel: 'reginfo.gov',
+    }),
+  },
+
+  // ── Independent Agencies & State Rulemaking ─────────────────────────────
+  ...INDEPENDENT_SOURCES,
+  ...STATE_SOURCES,
 
   // ── Organizations & Influence ───────────────────────────────────────────
   {

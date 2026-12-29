@@ -16,6 +16,11 @@ import {
   stripNatureOfSuitCode,
   trimGaoAbstract,
   usaspendingRecipientUrl,
+  countLabel,
+  fccDocketUrl,
+  jsonStrings,
+  sentenceCase,
+  summarizeList,
 } from './format';
 
 describe('formatDate', () => {
@@ -169,5 +174,35 @@ describe('small label maps', () => {
     expect(agendaEditionLabel('202604')).toBe('Spring 2026');
     expect(agendaEditionLabel('garbled')).toBe('garbled');
     expect(agendaEditionLabel(null)).toBeNull();
+  });
+});
+
+describe('independent-agency helpers', () => {
+  it('jsonStrings parses string arrays and tolerates bad input', () => {
+    expect(jsonStrings('["17-59", "", 3, "21-140"]')).toEqual(['17-59', '21-140']);
+    expect(jsonStrings(null)).toEqual([]);
+    expect(jsonStrings('not json')).toEqual([]);
+    expect(jsonStrings('{"a":1}')).toEqual([]);
+  });
+
+  it('summarizeList truncates long lists', () => {
+    expect(summarizeList([])).toBeNull();
+    expect(summarizeList(['CTIA', 'NCTA'])).toBe('CTIA, NCTA');
+    expect(summarizeList(['a', 'b', 'c', 'd'])).toBe('a, b +2 more');
+  });
+
+  it('countLabel pluralizes and hides zero', () => {
+    expect(countLabel('1', 'comment')).toBe('1 comment');
+    expect(countLabel('1093', 'comment')).toBe('1,093 comments');
+    expect(countLabel('0', 'comment')).toBeNull();
+    expect(countLabel(null, 'comment')).toBeNull();
+    expect(countLabel('n/a', 'comment')).toBeNull();
+  });
+
+  it('sentenceCase and fccDocketUrl', () => {
+    expect(sentenceCase('REPLY TO COMMENTS')).toBe('Reply to comments');
+    expect(sentenceCase(null)).toBeNull();
+    expect(fccDocketUrl('17-108')).toBe('https://www.fcc.gov/ecfs/search/docket-detail/17-108');
+    expect(fccDocketUrl(null)).toBeNull();
   });
 });
