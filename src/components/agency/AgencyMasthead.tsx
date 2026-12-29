@@ -38,8 +38,8 @@ export function AgencyMasthead({ agencyCode }: AgencyMastheadProps) {
     { enabled: !!agencyCode && !getOwnDocketAgency(agencyCode) },
   );
 
-  // Agencies outside regulations.gov: counts come from their own tables, and
-  // the feed holds none of their dockets, so the CTA opens their source page.
+  // Agencies outside regulations.gov: counts come from their own tables, and the
+  // CTA opens their source page.
   const own = getOwnDocketAgency(agencyCode);
   const { getOwnDocketCounts } = useSourceQueries();
   const { data: ownCounts } = useAsyncData(
@@ -94,8 +94,7 @@ export function AgencyMasthead({ agencyCode }: AgencyMastheadProps) {
 
         {own && (
           <p className="text-xs text-[var(--muted-foreground)] mt-2">
-            Runs its own dockets outside regulations.gov, so they don&apos;t appear in the feed or
-            search.
+            Runs its own dockets outside regulations.gov.
           </p>
         )}
 

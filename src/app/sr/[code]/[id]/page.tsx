@@ -17,6 +17,8 @@ import { RelatedDockets } from '@/components/feed/RelatedDockets';
 import { RelatedFederalRegister } from '@/components/feed/RelatedFederalRegister';
 import { RelatedUnifiedAgenda } from '@/components/docket/RelatedUnifiedAgenda';
 import { AgencyIdentity } from '@/components/agency/AgencyIdentity';
+import { OwnDocketDetail } from '@/components/docket/OwnDocketDetail';
+import { getOwnDocketAgency } from '@/lib/ownDocketAgencies';
 import { useDuckDBService } from '@/lib/duckdb/useDuckDBService';
 import { useAsyncData } from '@/lib/hooks/useAsyncData';
 import { Loader2, ExternalLink } from 'lucide-react';
@@ -249,6 +251,17 @@ function DocketDetailInner() {
   );
 }
 
+/** Agencies outside regulations.gov have their own tables, so their own page body. */
+function DocketDetailSwitch() {
+  const params = useParams();
+  const agencyCode = ((params.code as string) || '').toUpperCase();
+  if (getOwnDocketAgency(agencyCode)) {
+    const docketId = decodeURIComponent((params.id as string) || '').toUpperCase();
+    return <OwnDocketDetail key={docketId} agencyCode={agencyCode} docketId={docketId} />;
+  }
+  return <DocketDetailInner />;
+}
+
 export default function DocketDetailPage() {
   return (
     <Suspense
@@ -258,7 +271,7 @@ export default function DocketDetailPage() {
         </PageShell>
       }
     >
-      <DocketDetailInner />
+      <DocketDetailSwitch />
     </Suspense>
   );
 }

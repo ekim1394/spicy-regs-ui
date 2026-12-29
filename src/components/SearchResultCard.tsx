@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { getOwnDocketAgency } from "@/lib/ownDocketAgencies";
 import { renderHighlighted, buildSnippet } from "@/lib/search/highlight";
 import type { SearchResult } from "@/lib/search/types";
 import { Card } from "@/components/ui/Card";
@@ -9,8 +10,12 @@ import { Badge } from "@/components/ui/Badge";
 
 export function SearchResultCard({ result }: { result: SearchResult }) {
   const { docket, matchedTerms } = result;
-  const docketUrl = `/sr/${docket.agencyCode}/${docket.docketId}`;
-  const regsUrl = `https://www.regulations.gov/docket/${docket.docketId}`;
+  const docketUrl = `/sr/${docket.agencyCode}/${encodeURIComponent(docket.docketId)}`;
+  // Agencies that run their own dockets have no regulations.gov page; their
+  // docket page links to the agency's site.
+  const regsUrl = getOwnDocketAgency(docket.agencyCode)
+    ? null
+    : `https://www.regulations.gov/docket/${docket.docketId}`;
 
   const modifyDateDisplay = docket.modifyDate
     ? new Date(docket.modifyDate).toLocaleDateString(undefined, {
@@ -62,14 +67,16 @@ export function SearchResultCard({ result }: { result: SearchResult }) {
           >
             View docket
           </Link>
-          <a
-            href={regsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[var(--accent-primary)] transition-colors"
-          >
-            regulations.gov ↗
-          </a>
+          {regsUrl && (
+            <a
+              href={regsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--accent-primary)] transition-colors"
+            >
+              regulations.gov ↗
+            </a>
+          )}
         </div>
       </article>
     </Card>

@@ -8,7 +8,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { DATA_BASE_URL } from '../dataHost';
 import { OWN_DOCKET_AGENCIES } from '../ownDocketAgencies';
-import { buildOwnDocketCountsQuery, buildSourceQuery, buildStatsQuery } from './query';
+import {
+  buildCountQuery,
+  buildOwnDocketCountsQuery,
+  buildSourceQuery,
+  buildStatsQuery,
+  ownDocketPredicates,
+} from './query';
 import { getSource, SOURCES } from './registry';
 
 let instance: DuckDBInstance;
@@ -69,5 +75,34 @@ describe.concurrent('own-docket agency counts', () => {
     const [row] = (await conn.runAndReadAll(sql)).getRowObjects();
     expect(Number(row.dockets)).toBeGreaterThan(0);
     expect(Number(row.comments)).toBeGreaterThan(0);
+  }, 60000);
+});
+
+/** One docket per agency that is known to have public comments. */
+const COMMENTED_DOCKETS: Record<string, string> = {
+  SEC: 'S7-2026-20',
+  FDIC: 'FDIC-2009-2009-03-03-BC89B8E8B26F',
+  FRS: 'FR-2026-0051-01',
+  FCC: '26-131',
+  PCAOB: 'DOCKET-058',
+  FEC: '2024-08',
+  CRB: '25-CRB-0013-PR (2028-2032)',
+};
+
+describe.concurrent('own-docket agency docket pages', () => {
+  it.each(Object.entries(OWN_DOCKET_AGENCIES))('%s', async (code, own) => {
+    const conn = await instance.connect();
+    const where = ownDocketPredicates(own, COMMENTED_DOCKETS[code]);
+    const def = getSource(own.rulemakings)!;
+    const rows = (
+      await conn.runAndReadAll(
+        buildSourceQuery(def, DATA_BASE_URL, { where: where.docket, limit: 5, offset: 0 }),
+      )
+    ).getRowObjects();
+    expect(rows).toHaveLength(1);
+
+    const sql = buildCountQuery(getSource(own.comments)!.table, where.comments, DATA_BASE_URL);
+    const [count] = (await conn.runAndReadAll(sql)).getRowObjects();
+    expect(Number(count.n)).toBeGreaterThan(0);
   }, 60000);
 });
