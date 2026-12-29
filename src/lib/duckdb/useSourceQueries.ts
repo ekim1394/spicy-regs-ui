@@ -59,39 +59,32 @@ export function useSourceQueries() {
   );
 
   /**
-   * Row count + freshness per source table (keyed by table name) for the
-   * index page, in one UNION ALL pass. Includes the Federal Register's
-   * index-only entry.
+   * Row count + freshness per source table for the index page, including the
+   * Federal Register's index-only entry. Reports each table as it resolves, so
+   * one slow parquet doesn't hold back the other tiles.
    */
-  const getSourceStats = useCallback(async (): Promise<Record<string, SourceStats>> => {
+  const getSourceStats = useCallback(async (
+    onStats: (table: string, stats: SourceStats) => void,
+  ): Promise<void> => {
     if (!isReady) throw new Error('DuckDB not ready');
     const entries = [
-      ...SOURCES.map((s) => ({ table: s.table, recencyExpr: s.recencyExpr })),
       { table: FEDERAL_REGISTER_ENTRY.table, recencyExpr: FEDERAL_REGISTER_ENTRY.recencyExpr },
+      ...SOURCES.map((s) => ({ table: s.table, recencyExpr: s.recencyExpr })),
     ];
     // One query per table rather than a single UNION ALL: a missing or
     // mid-republish parquet then costs only its own tile's stats instead of
     // zeroing every tile (the MCP server's skip-missing-table idiom).
-    const results = await Promise.allSettled(
-      entries.map((e) =>
-        runCachedQuery<{ tbl: string; n: unknown; latest: unknown }>(
+    await Promise.allSettled(
+      entries.map(async (e) => {
+        const [row] = await runCachedQuery<{ tbl: string; n: unknown; latest: unknown }>(
           buildStatsQuery([e], R2_BASE_URL),
           ROLLUP_CACHE,
-        ),
-      ),
-    );
-    const stats: Record<string, SourceStats> = {};
-    for (const result of results) {
-      if (result.status !== 'fulfilled') continue;
-      for (const row of result.value) {
+        );
+        if (!row) return;
         const latest = row.latest == null ? null : stripQuotes(String(row.latest));
-        stats[stripQuotes(String(row.tbl))] = {
-          count: Number(row.n ?? 0),
-          latest: latest || null,
-        };
-      }
-    }
-    return stats;
+        onStats(e.table, { count: Number(row.n ?? 0), latest: latest || null });
+      }),
+    );
   }, [runCachedQuery, isReady]);
 
   /**

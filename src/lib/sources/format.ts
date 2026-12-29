@@ -167,3 +167,46 @@ export function agendaEditionLabel(edition: string | null): string | null {
   if (!m) return edition;
   return `${m[2] === '04' ? 'Spring' : 'Fall'} ${m[1]}`;
 }
+
+/**
+ * Strings of a JSON-array column ('["17-59"]' → ['17-59']). Null, malformed,
+ * and non-array input all yield [].
+ */
+export function jsonStrings(json: string | null | undefined): string[] {
+  if (!json) return [];
+  try {
+    const parsed: unknown = JSON.parse(json);
+    return Array.isArray(parsed)
+      ? parsed.filter((v): v is string => typeof v === 'string' && v.trim() !== '')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/** "A, B +3 more" from a list; null when empty. */
+export function summarizeList(items: string[], max = 2): string | null {
+  if (items.length === 0) return null;
+  const shown = items.slice(0, max).join(', ');
+  return items.length > max ? `${shown} +${items.length - max} more` : shown;
+}
+
+/** "1 comment" / "1,093 comments"; null for zero, null, or non-numeric. */
+export function countLabel(n: string | null | undefined, singular: string): string | null {
+  const count = Number(n ?? 0);
+  if (!Number.isFinite(count) || count <= 0) return null;
+  return `${count.toLocaleString('en-US')} ${singular}${count === 1 ? '' : 's'}`;
+}
+
+/** "NOTICE OF EXPARTE" → "Notice of exparte" (ECFS types are all-caps). */
+export function sentenceCase(s: string | null): string | null {
+  if (!s) return null;
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
+
+/** ECFS docket page (`fcc_proceedings` carries no url column). */
+export function fccDocketUrl(name: string | null): string | null {
+  return name
+    ? `https://www.fcc.gov/ecfs/search/docket-detail/${encodeURIComponent(name)}`
+    : null;
+}

@@ -1,11 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
 
 /**
- * The three shelves the Sources index groups external datasets under, mirroring
- * how the spicy-regs pipeline documents them: the rulemaking lifecycle sources,
- * the organizations-and-influence sources, and the oversight/outcomes sources.
+ * The shelves the Sources index groups external datasets under: the rulemaking
+ * lifecycle, independent agencies that run their own dockets outside
+ * regulations.gov, state rulemaking, organizations and influence, and
+ * oversight/outcomes.
  */
-export type SourceCategory = 'lifecycle' | 'influence' | 'oversight';
+export type SourceCategory = 'lifecycle' | 'independent' | 'state' | 'influence' | 'oversight';
 
 /** A raw row from a source parquet after normalization (all-VARCHAR corpus). */
 export type SourceRow = Record<string, string | null>;

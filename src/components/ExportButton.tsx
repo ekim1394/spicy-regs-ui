@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Download, ChevronDown, Loader2 } from 'lucide-react';
 import { useDuckDBService } from '@/lib/duckdb/useDuckDBService';
 import { useDuckDBRaw } from '@/lib/duckdb/context';
+import { DATA_BASE_URL } from '@/lib/dataHost';
 import { stripQuotes } from '@/lib/utils/fieldFormat';
 import {
   DropdownMenu,
@@ -112,14 +113,13 @@ export function ExportButton({ docketId, agencyCode, docket, documents }: Export
     setExporting('parquet');
     try {
       const cleanId = docketId.replace(/^"|"$/g, '').toUpperCase();
-      const R2_BASE_URL = 'https://r2.spicy-regs.dev';
 
       // Resolve the docket's agency from the index, then read the per-agency
       // comments mirror — it carries the full comment schema (submitter fields +
       // text_content), matching the CSV/JSON exports (getAllCommentsForDocket).
       const indexResult = await conn.query(`
         SELECT DISTINCT agency_code
-        FROM read_parquet('${R2_BASE_URL}/comments_index.parquet')
+        FROM read_parquet('${DATA_BASE_URL}/comments_index.parquet')
         WHERE docket_id = '${cleanId.replace(/'/g, "''")}'
       `);
       const rows = indexResult.toArray().map((r: any) => r.toJSON());
@@ -130,7 +130,7 @@ export function ExportButton({ docketId, agencyCode, docket, documents }: Export
       }
 
       const agency = stripQuotes(rows[0].agency_code);
-      const commentsSource = `read_parquet('${R2_BASE_URL}/comments/agency/agency_code=${agency}/part-0.parquet')`;
+      const commentsSource = `read_parquet('${DATA_BASE_URL}/comments/agency/agency_code=${agency}/part-0.parquet')`;
 
       const exportPath = '/tmp/export.parquet';
 

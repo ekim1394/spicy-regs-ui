@@ -1,6 +1,7 @@
 import MiniSearch, { SearchResult as MSResult } from "minisearch";
 import { get, set } from "idb-keyval";
 
+import { DATA_BASE_URL } from "../dataHost";
 import type {
   Docket,
   SearchOptions,
@@ -8,7 +9,6 @@ import type {
   SuggestResult,
 } from "./types";
 
-const R2_BASE_URL = "https://r2.spicy-regs.dev";
 const INDEX_FILENAME = "docket_search.json.gz";
 const CACHE_KEY = "docket-search-v1";
 
@@ -21,7 +21,7 @@ function resolveIndexUrl(baseUrl?: string): string {
   if (baseUrl) return `${baseUrl}/${INDEX_FILENAME}`;
   const override = process.env.NEXT_PUBLIC_SEARCH_INDEX_URL;
   if (override) return override;
-  return `${R2_BASE_URL}/${INDEX_FILENAME}`;
+  return `${DATA_BASE_URL}/${INDEX_FILENAME}`;
 }
 
 type RawDoc = {

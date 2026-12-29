@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
 
@@ -8,7 +9,6 @@ import { CoveragePill } from '@/components/sources/CoveragePill';
 import { PageShell } from '@/components/ui/PageShell';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { useSourceQueries } from '@/lib/duckdb/useSourceQueries';
-import { useAsyncData } from '@/lib/hooks/useAsyncData';
 import {
   CATEGORY_META,
   CATEGORY_ORDER,
@@ -80,20 +80,30 @@ function SourceTile({ entry, stats }: { entry: IndexEntry; stats?: SourceStats }
 }
 
 export default function SourcesIndexPage() {
-  const { getSourceStats } = useSourceQueries();
+  const { getSourceStats, isReady } = useSourceQueries();
+  const [stats, setStats] = useState<Record<string, SourceStats>>({});
 
-  // Stats enrich the tiles but never gate them — if the one UNION query fails
-  // (e.g. a parquet mid-republish), the directory still renders.
-  const { data: stats } = useAsyncData(() => getSourceStats(), []);
+  // Stats enrich the tiles but never gate them — the directory renders at once
+  // and each tile fills in as its own query lands. A failed one stays blank.
+  useEffect(() => {
+    if (!isReady) return;
+    let active = true;
+    void getSourceStats((table, tableStats) => {
+      if (active) setStats((prev) => ({ ...prev, [table]: tableStats }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [getSourceStats, isReady]);
 
   return (
     <PageShell maxWidth="4xl">
       <SectionLabel label="Datasets" />
       <h1 className="font-serif text-3xl text-[var(--foreground)] mt-1 mb-2">Sources</h1>
       <p className="text-sm text-[var(--muted)] mb-8 max-w-2xl">
-        The federal datasets that surround the regulations.gov corpus — what agencies plan,
-        who shows up to influence rulemakings, and what happens after the rules land. All
-        queried live from the public Spicy&nbsp;Regs mirror, right in your browser.
+        The datasets that surround the regulations.gov corpus — what agencies plan, dockets
+        kept by independent agencies and states, who shows up to influence rulemakings, and
+        what happens after the rules land. All queried live from the public Spicy&nbsp;Regs mirror, right in your browser.
       </p>
 
       <div className="flex flex-col gap-8">
@@ -106,7 +116,7 @@ export default function SourcesIndexPage() {
               <SectionLabel label={meta.label} caption={meta.blurb} className="mb-3" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {entries.map((entry) => (
-                  <SourceTile key={entry.key} entry={entry} stats={stats?.[entry.table]} />
+                  <SourceTile key={entry.key} entry={entry} stats={stats[entry.table]} />
                 ))}
               </div>
             </section>
