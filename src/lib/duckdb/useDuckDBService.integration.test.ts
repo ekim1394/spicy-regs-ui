@@ -12,8 +12,9 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { DuckDBInstance } from '@duckdb/node-api';
+import { DATA_BASE_URL } from '../dataHost';
 
-const R2 = 'https://r2.spicy-regs.dev';
+const R2 = DATA_BASE_URL;
 
 let instance: InstanceType<typeof DuckDBInstance>;
 let conn: Awaited<ReturnType<InstanceType<typeof DuckDBInstance>['connect']>>;

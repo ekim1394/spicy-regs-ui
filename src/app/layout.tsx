@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EB_Garamond, Inter, Fira_Code } from "next/font/google";
 import { DuckDBProvider } from "@/lib/duckdb/context";
+import { DATA_BASE_URL } from "@/lib/dataHost";
 
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -48,7 +49,7 @@ export default function RootLayout({
             fetched anonymously under COEP: credentialless, so the preconnect
             must be crossOrigin="anonymous" to reuse the connection. */}
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://r2.spicy-regs.dev" crossOrigin="anonymous" />
+        <link rel="preconnect" href={DATA_BASE_URL} crossOrigin="anonymous" />
         <DuckDBProvider>
           {children}
         </DuckDBProvider>

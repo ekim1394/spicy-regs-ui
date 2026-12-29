@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 
-const R2_BASE_URL = "https://r2.spicy-regs.dev";
+import { DATA_BASE_URL as R2_BASE_URL } from "@/lib/dataHost";
 
 /**
  * Number of DuckDB connections to open against the single WASM worker. Queries
