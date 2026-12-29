@@ -203,6 +203,13 @@
     "favicon": "https://www.google.com/s2/favicons?domain=www.consumerfinance.gov&sz=128"
   },
   {
+    "code": "CFTC",
+    "name": "Commodity Futures Trading Commission",
+    "description": "Regulates U.S. futures, options, and swaps markets.",
+    "website": "https://www.cftc.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.cftc.gov&sz=128"
+  },
+  {
     "code": "CISA",
     "name": "Cybersecurity and Infrastructure Security Agency",
     "description": null,
@@ -250,6 +257,13 @@
     "description": null,
     "website": "https://www.cpsc.gov/",
     "favicon": "https://www.google.com/s2/favicons?domain=www.cpsc.gov&sz=128"
+  },
+  {
+    "code": "CRB",
+    "name": "Copyright Royalty Board",
+    "description": "Sets royalty rates and distributes royalties for statutory copyright licenses.",
+    "website": "https://www.crb.gov/",
+    "favicon": null
   },
   {
     "code": "CSB",
@@ -511,6 +525,13 @@
     "favicon": "https://www.google.com/s2/favicons?domain=www.fbi.gov&sz=128"
   },
   {
+    "code": "FCC",
+    "name": "Federal Communications Commission",
+    "description": "Regulates radio, television, wire, satellite, and cable communications.",
+    "website": "https://www.fcc.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.fcc.gov&sz=128"
+  },
+  {
     "code": "FCIC",
     "name": "Federal Crop Insurance Corporation",
     "description": null,
@@ -530,6 +551,20 @@
     "description": "Ensuring the safety of food, drugs, medical devices, cosmetics, and tobacco products.",
     "website": "https://www.fda.gov/",
     "favicon": null
+  },
+  {
+    "code": "FDIC",
+    "name": "Federal Deposit Insurance Corporation",
+    "description": "Insures bank deposits and supervises financial institutions.",
+    "website": "https://www.fdic.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.fdic.gov&sz=128"
+  },
+  {
+    "code": "FEC",
+    "name": "Federal Election Commission",
+    "description": "Administers and enforces federal campaign finance law.",
+    "website": "https://www.fec.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.fec.gov&sz=128"
   },
   {
     "code": "FEMA",
@@ -588,11 +623,25 @@
     "favicon": "https://www.google.com/s2/favicons?domain=www.fmc.gov&sz=128"
   },
   {
+    "code": "FMCS",
+    "name": "Federal Mediation and Conciliation Service",
+    "description": "Provides mediation and arbitration services for labor-management disputes.",
+    "website": "https://www.fmcs.gov/",
+    "favicon": null
+  },
+  {
     "code": "FMCSA",
     "name": "Federal Motor Carrier Safety Administration",
     "description": null,
     "website": "https://www.fmcsa.dot.gov/",
     "favicon": "https://www.google.com/s2/favicons?domain=www.fmcsa.dot.gov&sz=128"
+  },
+  {
+    "code": "FNA",
+    "name": "Food and Nutrition Administration",
+    "description": "Runs federal nutrition assistance programs such as SNAP and school meals. Formerly the Food and Nutrition Service (FNS).",
+    "website": "https://www.fna.usda.gov/",
+    "favicon": null
   },
   {
     "code": "FNS",
@@ -614,6 +663,13 @@
     "description": null,
     "website": "https://railroads.dot.gov/",
     "favicon": "https://www.google.com/s2/favicons?domain=railroads.dot.gov&sz=128"
+  },
+  {
+    "code": "FRS",
+    "name": "Federal Reserve System",
+    "description": "The U.S. central bank: sets monetary policy and supervises banks.",
+    "website": "https://www.federalreserve.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.federalreserve.gov&sz=128"
   },
   {
     "code": "FRTIB",
@@ -791,6 +847,13 @@
     "favicon": null
   },
   {
+    "code": "MMA",
+    "name": "Marine Minerals Administration",
+    "description": "Oversees offshore energy and mineral development. Formed in 2026 by combining BOEM and BSEE.",
+    "website": null,
+    "favicon": null
+  },
+  {
     "code": "MMS",
     "name": "Minerals Management Service",
     "description": null,
@@ -952,6 +1015,13 @@
     "favicon": null
   },
   {
+    "code": "OA",
+    "name": "Office of Administration",
+    "description": "Provides administrative services to the Executive Office of the President.",
+    "website": null,
+    "favicon": "https://www.google.com/s2/favicons?domain=www.whitehouse.gov&sz=128"
+  },
+  {
     "code": "OCC",
     "name": "Comptroller of the Currency",
     "description": null,
@@ -1085,6 +1155,13 @@
     "favicon": null
   },
   {
+    "code": "PCAOB",
+    "name": "Public Company Accounting Oversight Board",
+    "description": "Oversees the audits of public companies and broker-dealers. Its rules need SEC approval.",
+    "website": "https://pcaobus.org/",
+    "favicon": "https://www.google.com/s2/favicons?domain=pcaobus.org&sz=128"
+  },
+  {
     "code": "PCLOB",
     "name": "Privacy and Civil Liberties Oversight Board",
     "description": null,
@@ -1167,6 +1244,13 @@
     "description": null,
     "website": "http://www.sba.gov/",
     "favicon": "https://www.google.com/s2/favicons?domain=www.sba.gov&sz=128"
+  },
+  {
+    "code": "SEC",
+    "name": "Securities and Exchange Commission",
+    "description": "Protects investors and oversees securities markets.",
+    "website": "https://www.sec.gov/",
+    "favicon": "https://www.google.com/s2/favicons?domain=www.sec.gov&sz=128"
   },
   {
     "code": "SLSDC",

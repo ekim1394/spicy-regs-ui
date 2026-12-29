@@ -7,12 +7,14 @@ import { ROLLUP_CACHE, DETAIL_CACHE, LIST_CACHE } from './cachePresets';
 import {
   buildAgendaForDocketQuery,
   buildLitigationForAgencyQuery,
+  buildOwnDocketCountsQuery,
   buildSourceQuery,
   buildStatsQuery,
   type SourceQueryOpts,
 } from '@/lib/sources/query';
 import { SOURCES, FEDERAL_REGISTER_ENTRY, getSource } from '@/lib/sources/registry';
 import type { SourceDef, SourceRow, SourceStats } from '@/lib/sources/types';
+import { getOwnDocketAgency } from '@/lib/ownDocketAgencies';
 import { stripQuotes } from '@/lib/utils/fieldFormat';
 
 /**
@@ -119,5 +121,28 @@ export function useSourceQueries() {
     [runCachedQuery, isReady],
   );
 
-  return { getSourceRows, getSourceStats, getAgendaForDocket, getLitigationForAgency, isReady };
+  /**
+   * Docket + public-comment counts for one agency that runs its own dockets.
+   * Those agencies are all zeros in the regulations.gov `agency_stats` rollup.
+   */
+  const getOwnDocketCounts = useCallback(
+    async (code: string): Promise<{ dockets: number; comments: number }> => {
+      if (!isReady) throw new Error('DuckDB not ready');
+      const own = getOwnDocketAgency(code);
+      if (!own) throw new Error(`${code} does not run its own dockets`);
+      const [row] = await runCachedQuery<{ dockets: unknown; comments: unknown }>(
+        buildOwnDocketCountsQuery(
+          getSource(own.rulemakings)!.table,
+          getSource(own.comments)!.table,
+          own.commentsWhere,
+          R2_BASE_URL,
+        ),
+        ROLLUP_CACHE,
+      );
+      return { dockets: Number(row.dockets), comments: Number(row.comments) };
+    },
+    [runCachedQuery, isReady],
+  );
+
+  return { getSourceRows, getSourceStats, getOwnDocketCounts, getAgendaForDocket, getLitigationForAgency, isReady };
 }

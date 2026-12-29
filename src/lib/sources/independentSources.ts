@@ -532,7 +532,24 @@ export const INDEPENDENT_SOURCES: SourceDef[] = [
       { key: 'recent', label: 'Most recent', orderBy: 'comment_date DESC NULLS LAST' },
       { key: 'oldest', label: 'Oldest', orderBy: 'comment_date ASC NULLS LAST' },
     ],
-    filters: [],
+    filters: [
+      {
+        param: 'type',
+        label: 'Type',
+        field: 'comment_round',
+        options: [
+          { value: '', label: 'All types' },
+          {
+            value: 'Comment Letters',
+            label: 'Comment letters',
+            // comment_round names the comment period, so letters are every round
+            // except the meeting statements.
+            where: "comment_round IS DISTINCT FROM 'Public Meeting Statements'",
+          },
+          { value: 'Public Meeting Statements', label: 'Public meeting statements' },
+        ],
+      },
+    ],
     recencyExpr: 'CAST(MAX(TRY_CAST(comment_date AS DATE)) AS VARCHAR)',
     toCard: (row) => ({
       id: row.comment_id ?? '',
@@ -609,15 +626,19 @@ export const INDEPENDENT_SOURCES: SourceDef[] = [
         param: 'category',
         label: 'Category',
         field: 'doc_category_label',
-        options: options('All categories', [
-          'Comments and Ex Parte Communications',
-          'Federal Register Document',
-          'Commencing Document',
-          'Hearing',
-          'Open Meeting',
-          'Agenda Document',
-          'Votes',
-        ]),
+        options: [
+          ...options('All categories', [
+            'Comments and Ex Parte Communications',
+            'Federal Register Document',
+            'Commencing Document',
+            'Hearing',
+            'Open Meeting',
+            'Agenda Document',
+            'Votes',
+          ]),
+          // Narrower than the FEC's own category, which also holds ex parte memos.
+          { value: 'Public Comments', label: 'Public comments only', where: 'is_public_comment' },
+        ],
       },
     ],
     recencyExpr: 'CAST(MAX(TRY_CAST(doc_date AS DATE)) AS VARCHAR)',
